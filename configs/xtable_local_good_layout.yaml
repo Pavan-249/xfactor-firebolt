@@ -1,0 +1,10 @@
+sourceFormat: HUDI
+targetFormats:
+  - ICEBERG
+
+datasets:
+  -
+    tableBasePath: warehouse/hudi/nyc_taxi_hudi
+    tableName: nyc_taxi_hudi
+    namespace: xfactor
+    partitionSpec: pickup_month:VALUE

@@ -1,0 +1,10 @@
+sourceFormat: HUDI
+targetFormats:
+  - ICEBERG
+
+datasets:
+  -
+    tableBasePath: s3a://xfactor-firebolt-bucket/xfactor/xtable/nyc_taxi_hudi
+    tableName: nyc_taxi_hudi
+    namespace: xfactor
+    partitionSpec: pickup_month:VALUE

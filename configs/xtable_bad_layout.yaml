@@ -1,0 +1,10 @@
+sourceFormat: HUDI
+targetFormats:
+  - ICEBERG
+
+datasets:
+  -
+    tableBasePath: s3a://xfactor-firebolt-bucket/xfactor/bad_layout/nyc_taxi_hudi_bad
+    tableName: nyc_taxi_hudi_bad
+    namespace: xfactor
+    partitionSpec: layout_bucket:VALUE

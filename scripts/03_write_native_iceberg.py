@@ -9,6 +9,7 @@ NORMALIZED_DIR = BASE_DIR / "data" / "normalized"
 
 S3_BUCKET = os.getenv("XFACTOR_S3_BUCKET", "xfactor-firebolt-bucket")
 NATIVE_PREFIX = os.getenv("XFACTOR_NATIVE_PREFIX", "xfactor/native")
+AWS_REGION = os.getenv("AWS_REGION", "us-west-2")
 WAREHOUSE_DIR = f"s3a://{S3_BUCKET}/{NATIVE_PREFIX}"
 
 if not NORMALIZED_DIR.exists():
@@ -32,7 +33,7 @@ spark = (
     .config("spark.sql.catalog.local.warehouse", WAREHOUSE_DIR)
     .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
     .config("spark.hadoop.fs.s3a.aws.credentials.provider", "com.amazonaws.auth.DefaultAWSCredentialsProviderChain")
-    .config("spark.hadoop.fs.s3a.endpoint.region", "us-east-2")
+    .config("spark.hadoop.fs.s3a.endpoint.region", AWS_REGION)
     .getOrCreate()
 )
 

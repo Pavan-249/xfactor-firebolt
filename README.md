@@ -44,7 +44,7 @@ Optional path settings:
 - `XFACTOR_HUDI_GOOD_PREFIX`
 - `XFACTOR_HUDI_BAD_PREFIX`
 
-## Reproduction Steps
+## Experiment Pipeline
 
 ```bash
 python scripts/01_download_or_prepare_data.py
@@ -57,11 +57,13 @@ bash scripts/06_run_xtable_sync.sh configs/xtable_bad_layout.yaml
 python scripts/08_validate_row_counts.py
 ```
 
+These scripts document the experiment pipeline. Re-running it needs AWS credentials, the XTable bundled jar, Spark/Hudi dependencies, and S3 write access. The SQL files and evidence notes document the completed validation.
+
 The local development variants are kept with `_local` suffixes and write under `warehouse/`.
 
 ## Firebolt Validation
 
-Run the SQL files under `sql/` against the registered Iceberg metadata paths. Use Firebolt query profiles to inspect file listing, selected files, rows scanned, and final rows.
+Use `sql/firebolt_read_iceberg_validation.sql` for the direct `READ_ICEBERG` validation. The other Firebolt SQL files assume views or external tables already exist. Use Firebolt query profiles to inspect file listing, selected files, rows scanned, and final rows.
 
 Metadata paths used:
 
@@ -79,6 +81,32 @@ docker compose --env-file ../../.env up
 ```
 
 Then run `sql/trino_validation.sql`. Trino is used only to validate that a second reader sees the same row counts and scan pattern.
+
+### Trino JDBC catalog initialization
+
+The working Trino setup used the Iceberg JDBC catalog backed by Postgres. Create the catalog tables before running `register_table`:
+
+```sql
+CREATE TABLE IF NOT EXISTS iceberg_tables (
+  catalog_name VARCHAR(255) NOT NULL,
+  table_namespace VARCHAR(255) NOT NULL,
+  table_name VARCHAR(255) NOT NULL,
+  metadata_location VARCHAR(1000),
+  previous_metadata_location VARCHAR(1000),
+  iceberg_type VARCHAR(5),
+  PRIMARY KEY (catalog_name, table_namespace, table_name)
+);
+
+CREATE TABLE IF NOT EXISTS iceberg_namespace_properties (
+  catalog_name VARCHAR(255) NOT NULL,
+  namespace VARCHAR(255) NOT NULL,
+  property_key VARCHAR(255),
+  property_value VARCHAR(1000),
+  PRIMARY KEY (catalog_name, namespace, property_key)
+);
+```
+
+Nessie was not used for the final validation because Trino reported that `registerTable` is not supported for Iceberg Nessie catalogs.
 
 ## Results
 

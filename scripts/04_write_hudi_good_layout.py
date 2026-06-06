@@ -14,6 +14,7 @@ NORMALIZED_DIR = BASE_DIR / "data" / "normalized"
 
 S3_BUCKET = os.getenv("XFACTOR_S3_BUCKET", "xfactor-firebolt-bucket")
 S3_PREFIX = os.getenv("XFACTOR_HUDI_GOOD_PREFIX", "xfactor/xtable/nyc_taxi_hudi")
+AWS_REGION = os.getenv("AWS_REGION", "us-west-2")
 HUDI_PATH = f"s3a://{S3_BUCKET}/{S3_PREFIX}"
 
 if not NORMALIZED_DIR.exists():
@@ -38,7 +39,7 @@ spark = (
     .config("spark.sql.shuffle.partitions", "8")
     .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem")
     .config("spark.hadoop.fs.s3a.aws.credentials.provider", "com.amazonaws.auth.DefaultAWSCredentialsProviderChain")
-    .config("spark.hadoop.fs.s3a.endpoint.region", "us-east-2")
+    .config("spark.hadoop.fs.s3a.endpoint.region", AWS_REGION)
     .getOrCreate()
 )
 

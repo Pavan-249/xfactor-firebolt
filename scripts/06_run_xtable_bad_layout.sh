@@ -3,6 +3,7 @@ set -euo pipefail
 
 JAR_PATH="$(find jars -name 'xtable-utilities*bundled*.jar' | head -1)"
 CONFIG_PATH="configs/xtable_bad_layout.yaml"
+AWS_REGION="${AWS_REGION:-us-west-2}"
 
 if [ -z "$JAR_PATH" ]; then
   echo "No XTable bundled jar found in jars/"
@@ -10,7 +11,7 @@ if [ -z "$JAR_PATH" ]; then
 fi
 
 java \
-  -Daws.region=us-east-2 \
+  -Daws.region="$AWS_REGION" \
   -cp "$JAR_PATH:jars/slf4j/*:jars/aws/*" \
   org.apache.xtable.utilities.RunSync \
   --datasetConfig "$CONFIG_PATH"

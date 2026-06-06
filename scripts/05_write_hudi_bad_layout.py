@@ -6,6 +6,7 @@ from pyspark.sql.functions import lit, monotonically_increasing_id
 
 BUCKET = os.getenv("XFACTOR_S3_BUCKET", "xfactor-firebolt-bucket")
 BAD_LAYOUT_PREFIX = os.getenv("XFACTOR_HUDI_BAD_PREFIX", "xfactor/bad_layout/nyc_taxi_hudi_bad")
+AWS_REGION = os.getenv("AWS_REGION", "us-west-2")
 BASE_PATH = f"s3a://{BUCKET}/{BAD_LAYOUT_PREFIX}"
 NORMALIZED_DIR = Path("data/normalized")
 
@@ -28,6 +29,7 @@ spark = (
         "spark.hadoop.fs.s3a.aws.credentials.provider",
         "com.amazonaws.auth.DefaultAWSCredentialsProviderChain",
     )
+    .config("spark.hadoop.fs.s3a.endpoint.region", AWS_REGION)
     .getOrCreate()
 )
 

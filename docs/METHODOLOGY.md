@@ -21,6 +21,34 @@ Firebolt is used because query profile JSON exposes file listing, metadata pruni
 
 This is not a benchmark. It does not claim Firebolt is faster than Trino, and it does not compare engine performance.
 
+The scripts document the experiment pipeline. The evidence files and SQL document the completed validation. Re-running the full pipeline needs AWS credentials, the XTable bundled jar, Spark/Hudi dependencies, and S3 write access.
+
+## Trino JDBC Catalog
+
+The final Trino validation used the Iceberg JDBC catalog backed by Postgres. The catalog tables had to be created before `register_table` worked:
+
+```sql
+CREATE TABLE IF NOT EXISTS iceberg_tables (
+  catalog_name VARCHAR(255) NOT NULL,
+  table_namespace VARCHAR(255) NOT NULL,
+  table_name VARCHAR(255) NOT NULL,
+  metadata_location VARCHAR(1000),
+  previous_metadata_location VARCHAR(1000),
+  iceberg_type VARCHAR(5),
+  PRIMARY KEY (catalog_name, table_namespace, table_name)
+);
+
+CREATE TABLE IF NOT EXISTS iceberg_namespace_properties (
+  catalog_name VARCHAR(255) NOT NULL,
+  namespace VARCHAR(255) NOT NULL,
+  property_key VARCHAR(255),
+  property_value VARCHAR(1000),
+  PRIMARY KEY (catalog_name, namespace, property_key)
+);
+```
+
+Nessie was not used for the final validation because Trino reported that `registerTable` is not supported for Iceberg Nessie catalogs.
+
 ## Reproducibility Checklist
 
 | Item | Value |
